@@ -1,0 +1,253 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="CareFlow - Healthcare Patient Management Dashboard">
+    <title>CareFlow | Patient Management</title>
+    <link rel="stylesheet" href="css/style.css"> 
+</head>
+
+<body>
+
+    <!-- Sidebar -->
+    <aside>
+        <div class="logo">
+            <h2>CareFlow</h2>
+            <p>Healthcare Management</p>
+        </div>
+
+        <nav aria-label="Main navigation">
+            <ul>
+                <li><a href="#dashboard">Dashboard</a></li>
+                <li><a href="#patients">Patients</a></li>
+                <li><a href="#appointments">Appointments</a></li>
+                <li><a href="#settings">Settings</a></li>
+            </ul>
+        </nav>
+
+    </aside>
+
+    <!-- Main content -->
+    <main>
+
+        <!-- Dashboard header -->
+        <header>
+            <div>
+                <h1>Dashboard</h1>
+                <p>Welcome back. Here's your clinic overview.</p>
+            </div>
+
+            <div>
+                <span>Administrator</span>
+            </div>
+        </header>
+
+        <!-- Dashboard section -->
+        <section id="dashboard">
+            <h2>Overview</h2>
+
+            <div>
+                
+                <article class="stat-card">
+                    <div class="stat-top">
+                        <span>Total Patients</span>
+                        <div class="stat-icon blue">♙</div>
+                    </div>
+                    <p>248</p>
+                    <small class="stat-change positive">↑ 12% <span>vs last month</span></small>
+                </article>
+
+                <article class="stat-card">
+                    <div class="stat-top">
+                        <span>Appointments</span>
+                        <div class="stat-icon purple">▦</div>
+                    </div>
+                    <p>32</p>
+                    <small class="stat-change positive">↑ 8% <span>vs yesterday</span></small>
+                </article>
+
+                <article class="stat-card">
+                    <div class="stat-top">
+                        <span>Completed</span>
+                        <div class="stat-icon green">✓</div>
+                    </div>
+                    <p>24</p>
+                    <small class="stat-change positive">↑ 5% <span>vs yesterday</span></small>
+                </article>
+
+                <article class="stat-card">
+                    <div class="stat-top">
+                        <span>Pending</span>
+                        <div class="stat-icon orange">◷</div>
+                    </div>
+                    <p>8</p>
+                    <small class="stat-change warning">Needs attention</small>
+                </article>
+
+            </div>
+        </section>
+
+        <!-- Recent appointments -->
+        <section id="appointments">
+            <h2>Upcoming Appointments</h2>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Patient</th>
+                        <th>Date</th>
+                        <th>Time</th>
+                        <th>Doctor</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    <tr>
+                        <td>Jane Mwangi</td>
+                        <td>10 Dec 2026</td>
+                        <td>09:00 AM</td>
+                        <td>Dr. Kamau</td>
+                        <td>Confirmed</td>
+                    </tr>
+
+                    <tr>
+                        <td>Peter Otieno</td>
+                        <td>10 Dec 2026</td>
+                        <td>10:30 AM</td>
+                        <td>Dr. Achieng</td>
+                        <td>Pending</td>
+                    </tr>
+
+                    <tr>
+                        <td>Mary Wanjiku</td>
+                        <td>10 Dec 2026</td>
+                        <td>11:00 AM</td>
+                        <td>Dr. Kamau</td>
+                        <td>Confirmed</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <!-- Patient Management -->
+        <section id="patients">
+
+            <div class="section-header">
+                <div>
+                    <h2>Patient Management</h2>
+                    <p class="section-description">
+                        Manage your clinic's patient records.
+                    </p>
+                </div>
+
+                <button class="primary-button" type="button">
+                    + Add Patient
+                </button>
+            </div>
+
+            <!-- Search and filter -->
+            <div class="patient-controls">
+
+                <div class="search-box">
+                    <label for="patient-search">Search patients</label>
+                    <input
+                        type="search"
+                        id="patient-search"
+                        placeholder="Search by name or patient ID..."
+                    >
+                </div>
+
+                <div class="filter-box">
+                    <label for="patient-status">Filter by status</label>
+                    <select id="patient-status">
+                        <option value="all">All Patients</option>
+                        <option value="Active">Active</option>
+                        <option value="Inactive">Inactive</option>
+                    </select>
+                </div>
+
+            </div>
+
+            <!-- Patient records -->
+            <div class="patient-table-container">
+
+                <table class="patient-table">
+
+                    <thead>
+                        <tr>
+                            <th>Patient ID</th>
+                            <th>Patient Name</th>
+                            <th>Age</th>
+                            <th>Gender</th>
+                            <th>Phone Number</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        <tr>
+                            <td>PT-001</td>
+                            <td>Jane Mwangi</td>
+                            <td>29</td>
+                            <td>Female</td>
+                            <td>0712 345 678</td>
+                            <td><span class="status active">Active</span></td>
+                        </tr>
+
+                        <tr>
+                            <td>PT-002</td>
+                            <td>Peter Otieno</td>
+                            <td>42</td>
+                            <td>Male</td>
+                            <td>0723 456 789</td>
+                            <td><span class="status active">Active</span></td>
+                        </tr>
+
+                        <tr>
+                            <td>PT-003</td>
+                            <td>Mary Wanjiku</td>
+                            <td>35</td>
+                            <td>Female</td>
+                            <td>0701 234 567</td>
+                            <td><span class="status inactive">Inactive</span></td>
+                        </tr>
+
+                        <tr>
+                            <td>PT-004</td>
+                            <td>David Kiptoo</td>
+                            <td>51</td>
+                            <td>Male</td>
+                            <td>0722 111 333</td>
+                            <td><span class="status active">Active</span></td>
+                        </tr>
+
+                        <tr>
+                            <td>PT-005</td>
+                            <td>Grace Achieng</td>
+                            <td>24</td>
+                            <td>Female</td>
+                            <td>0798 222 444</td>
+                            <td><span class="status active">Active</span></td>
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <p class="patient-count">
+                Showing 5 patient records
+            </p>
+
+        </section>
+
+
+    </main>
+
+</body>
+</html>
