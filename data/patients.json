@@ -1,0 +1,7 @@
+[
+  { "id": "PT-001", "name": "Jane Mwangi", "age": "29", "gender": "Female", "phone": "0712 345 678", "status": "Active" },
+  { "id": "PT-002", "name": "Peter Otieno", "age": "42", "gender": "Male", "phone": "0723 456 789", "status": "Active" },
+  { "id": "PT-003", "name": "Mary Wanjiku", "age": "35", "gender": "Female", "phone": "0701 234 567", "status": "Inactive" },
+  { "id": "PT-004", "name": "David Kiptoo", "age": "51", "gender": "Male", "phone": "0722 111 333", "status": "Active" },
+  { "id": "PT-005", "name": "Grace Achieng", "age": "24", "gender": "Female", "phone": "0798 222 444", "status": "Active" }
+]

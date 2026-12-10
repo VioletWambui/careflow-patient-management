@@ -1,68 +1,54 @@
-
 // ===================================
 // CAREFLOW - PATIENT MANAGEMENT
+// Requires js/patientUtils.js to be loaded first
+// NOTE: demo data only. Never store real patient records in localStorage.
 // ===================================
 
 // Get HTML elements
 const searchInput = document.getElementById("patient-search");
 const statusFilter = document.getElementById("patient-status");
 const patientCount = document.querySelector(".patient-count");
-
-const addPatientButton = document.querySelector(
-    "#patients > .section-header .primary-button"
-);
-
-const patientFormContainer = document.getElementById(
-    "patient-form-container"
-);
-
+const addPatientButton = document.getElementById("add-patient-button");
+const patientFormContainer = document.getElementById("patient-form-container");
 const patientForm = document.getElementById("patient-form");
 const cancelPatientButton = document.getElementById("cancel-patient");
 const patientTableBody = document.querySelector(".patient-table tbody");
+const patientFormTitle = document.getElementById("patient-form-title");
+const savePatientButton = document.getElementById("save-patient-button");
+const statTotalPatients = document.getElementById("stat-total-patients");
+const statActivePatients = document.getElementById("stat-active-patients");
 
 const STORAGE_KEY = "careflowPatients";
+const DATA_URL = "data/patients.json";
+
+let patients = [];
+let editingPatientId = null;
 
 // ===================================
 // 1. LOAD AND SAVE PATIENT RECORDS
 // ===================================
 
-// Read the original five patients from the HTML
-function getInitialPatients() {
-    const rows = patientTableBody.querySelectorAll("tr");
-
-    return Array.from(rows).map(function(row) {
-        return {
-            id: row.cells[0].textContent.trim(),
-            name: row.cells[1].textContent.trim(),
-            age: row.cells[2].textContent.trim(),
-            gender: row.cells[3].textContent.trim(),
-            phone: row.cells[4].textContent.trim(),
-            status: row.querySelector(".status").textContent.trim()
-        };
-    });
-}
-
-// Load saved records, or use the original HTML records
-function loadPatients() {
+// Load saved records from localStorage, otherwise fetch the JSON file
+async function loadPatients() {
     try {
-        const savedPatients = localStorage.getItem(STORAGE_KEY);
+        const saved = localStorage.getItem(STORAGE_KEY);
 
-        if (savedPatients !== null) {
-            const patients = JSON.parse(savedPatients);
-
-            if (Array.isArray(patients)) {
-                return patients;
-            }
+        if (saved !== null) {
+            const parsed = JSON.parse(saved);
+            if (Array.isArray(parsed)) return parsed;
         }
     } catch (error) {
-        console.error("Could not load patient records:", error);
+        console.error("Could not read saved records:", error);
     }
 
-    return getInitialPatients();
-}
+    const response = await fetch(DATA_URL);
 
-let patients = loadPatients();
-let editingPatientId = null;
+    if (!response.ok) {
+        throw new Error("Failed to load patients (" + response.status + ")");
+    }
+
+    return response.json();
+}
 
 // Save records to browser storage
 function savePatients() {
@@ -78,88 +64,102 @@ function savePatients() {
 // 2. DISPLAY PATIENTS
 // ===================================
 
+function createPatientRow(patient) {
+    const row = document.createElement("tr");
 
-function displayPatients() {
-    patientTableBody.innerHTML = "";
-
-    patients.forEach(function(patient) {
-        const row = document.createElement("tr");
-
-        const values = [
-            patient.id,
-            patient.name,
-            patient.age,
-            patient.gender,
-            patient.phone
-        ];
-
-        values.forEach(function(value) {
+    [patient.id, patient.name, patient.age, patient.gender, patient.phone]
+        .forEach(function (value) {
             const cell = document.createElement("td");
             cell.textContent = value;
             row.appendChild(cell);
         });
 
-        // Patient status
-        const statusCell = document.createElement("td");
-        const statusLabel = document.createElement("span");
+    // Status label
+    const statusCell = document.createElement("td");
+    const statusLabel = document.createElement("span");
+    statusLabel.className = "status " + patient.status.toLowerCase();
+    statusLabel.textContent = patient.status;
+    statusCell.appendChild(statusLabel);
+    row.appendChild(statusCell);
 
-        statusLabel.className =
-            "status " + patient.status.toLowerCase();
+    // Edit and Delete buttons
+    const actionsCell = document.createElement("td");
+    const actionsContainer = document.createElement("div");
+    actionsContainer.className = "patient-actions";
 
-        statusLabel.textContent = patient.status;
+    const editButton = document.createElement("button");
+    editButton.type = "button";
+    editButton.className = "edit-button";
+    editButton.dataset.action = "edit";
+    editButton.dataset.id = patient.id;
+    editButton.textContent = "Edit";
 
-        statusCell.appendChild(statusLabel);
-        row.appendChild(statusCell);
+    const deleteButton = document.createElement("button");
+    deleteButton.type = "button";
+    deleteButton.className = "delete-button";
+    deleteButton.dataset.action = "delete";
+    deleteButton.dataset.id = patient.id;
+    deleteButton.textContent = "Delete";
 
-        // Edit and Delete buttons
-        const actionsCell = document.createElement("td");
-        const actionsContainer = document.createElement("div");
+    actionsContainer.append(editButton, deleteButton);
+    actionsCell.appendChild(actionsContainer);
+    row.appendChild(actionsCell);
 
-        actionsContainer.className = "patient-actions";
+    return row;
+}
 
-        const editButton = document.createElement("button");
-        editButton.type = "button";
-        editButton.className = "edit-button";
-        editButton.dataset.action = "edit";
-        editButton.dataset.id = patient.id;
-        editButton.textContent = "Edit";
+function updateDashboardStats() {
+    statTotalPatients.textContent = patients.length;
+    statActivePatients.textContent = countByStatus(patients, "Active");
+}
 
-        const deleteButton = document.createElement("button");
-        deleteButton.type = "button";
-        deleteButton.className = "delete-button";
-        deleteButton.dataset.action = "delete";
-        deleteButton.dataset.id = patient.id;
-        deleteButton.textContent = "Delete";
+function displayPatients() {
+    patientTableBody.innerHTML = "";
 
-        actionsContainer.append(editButton, deleteButton);
-        actionsCell.appendChild(actionsContainer);
-        row.appendChild(actionsCell);
-
-        patientTableBody.appendChild(row);
+    // Filter first, then render only the matching rows
+    const visiblePatients = patients.filter(function (patient) {
+        return matchesFilters(patient, searchInput.value, statusFilter.value);
     });
 
-    filterPatients();
+    visiblePatients.forEach(function (patient) {
+        patientTableBody.appendChild(createPatientRow(patient));
+    });
+
+    patientCount.textContent =
+        "Showing " + visiblePatients.length + " of " + patients.length + " patient records";
+
+    updateDashboardStats();
 }
 
 // ===================================
-// EDIT AND DELETE PATIENTS
+// 3. FORM HELPERS
 // ===================================
 
-const patientFormTitle = document.getElementById("patient-form-title");
-const savePatientButton = document.getElementById("save-patient-button");
+function resetForm() {
+    patientForm.reset();
+    editingPatientId = null;
+    patientFormTitle.textContent = "Add New Patient";
+    savePatientButton.textContent = "Save Patient";
+}
 
-// Listen for clicks on patient action buttons
-patientTableBody.addEventListener("click", function(event) {
+function openForm() {
+    patientFormContainer.hidden = false;
+    patientFormContainer.scrollIntoView({ behavior: "smooth" });
+}
+
+// ===================================
+// 4. EDIT AND DELETE PATIENTS
+// ===================================
+
+patientTableBody.addEventListener("click", function (event) {
     const button = event.target.closest("button[data-action]");
-
     if (!button) return;
 
     const patientID = button.dataset.id;
     const action = button.dataset.action;
 
-    // EDIT PATIENT
     if (action === "edit") {
-        const patient = patients.find(function(item) {
+        const patient = patients.find(function (item) {
             return item.id === patientID;
         });
 
@@ -176,22 +176,14 @@ patientTableBody.addEventListener("click", function(event) {
         patientFormTitle.textContent = "Edit Patient";
         savePatientButton.textContent = "Save Changes";
 
-        patientFormContainer.hidden = false;
-
-        patientFormContainer.scrollIntoView({
-            behavior: "smooth"
-        });
+        openForm();
     }
 
-    // DELETE PATIENT
     if (action === "delete") {
-        const confirmed = confirm(
-            "Are you sure you want to delete this patient?"
-        );
-
+        const confirmed = confirm("Are you sure you want to delete this patient?");
         if (!confirmed) return;
 
-        patients = patients.filter(function(patient) {
+        patients = patients.filter(function (patient) {
             return patient.id !== patientID;
         });
 
@@ -200,139 +192,55 @@ patientTableBody.addEventListener("click", function(event) {
     }
 });
 
+// ===================================
+// 5. SEARCH AND FILTER
+// ===================================
+
+searchInput.addEventListener("input", displayPatients);
+statusFilter.addEventListener("change", displayPatients);
 
 // ===================================
-// 3. SEARCH AND FILTER PATIENTS
+// 6. ADD / EDIT FORM EVENTS
 // ===================================
 
-function filterPatients() {
-    const searchValue = searchInput.value.toLowerCase().trim();
-    const selectedStatus = statusFilter.value;
-
-    let visiblePatients = 0;
-
-    const rows = patientTableBody.querySelectorAll("tr");
-
-    rows.forEach(function(row) {
-        const patientID = row.cells[0].textContent.toLowerCase();
-        const patientName = row.cells[1].textContent.toLowerCase();
-        const patientStatus =
-            row.querySelector(".status").textContent.trim();
-
-        const matchesSearch =
-            patientID.includes(searchValue) ||
-            patientName.includes(searchValue);
-
-        const matchesStatus =
-            selectedStatus === "all" ||
-            patientStatus === selectedStatus;
-
-        if (matchesSearch && matchesStatus) {
-            row.style.display = "";
-            visiblePatients++;
-        } else {
-            row.style.display = "none";
-        }
-    });
-
-    patientCount.textContent =
-        `Showing ${visiblePatients} of ${patients.length} patient records`;
-}
-
-searchInput.addEventListener("input", filterPatients);
-statusFilter.addEventListener("change", filterPatients);
-
-
-// Open the form for a new patient
-addPatientButton.addEventListener("click", function() {
-    editingPatientId = null;
-
-    patientForm.reset();
-
-    patientFormTitle.textContent = "Add New Patient";
-    savePatientButton.textContent = "Save Patient";
-
-    patientFormContainer.hidden = false;
-
-    patientFormContainer.scrollIntoView({
-        behavior: "smooth"
-    });
+addPatientButton.addEventListener("click", function () {
+    resetForm();
+    openForm();
 });
 
-// Close the form
-cancelPatientButton.addEventListener("click", function() {
-    patientForm.reset();
-
-    editingPatientId = null;
-
-    patientFormTitle.textContent = "Add New Patient";
-    savePatientButton.textContent = "Save Patient";
-
+cancelPatientButton.addEventListener("click", function () {
+    resetForm();
     patientFormContainer.hidden = true;
 });
 
-
-// Generate a unique patient ID
-function generatePatientID() {
-    let highestNumber = 0;
-
-    patients.forEach(function(patient) {
-        const number = Number(patient.id.replace("PT-", ""));
-
-        if (Number.isFinite(number)) {
-            highestNumber = Math.max(highestNumber, number);
-        }
-    });
-
-    return "PT-" + String(highestNumber + 1).padStart(3, "0");
-}
-
-patientForm.addEventListener("submit", function(event) {
+patientForm.addEventListener("submit", function (event) {
     event.preventDefault();
 
     const patientDetails = {
         name: document.getElementById("new-patient-name").value.trim(),
-        age: document.getElementById("new-patient-age").value,
+        age: Number(document.getElementById("new-patient-age").value),
         gender: document.getElementById("new-patient-gender").value,
         phone: document.getElementById("new-patient-phone").value.trim(),
         status: document.getElementById("new-patient-status").value
     };
 
     if (editingPatientId) {
-        // Update an existing patient
-        const patientIndex = patients.findIndex(function(patient) {
+        const patientIndex = patients.findIndex(function (patient) {
             return patient.id === editingPatientId;
         });
 
         if (patientIndex !== -1) {
-            patients[patientIndex] = {
-                ...patients[patientIndex],
-                ...patientDetails
-            };
+            patients[patientIndex] = Object.assign({}, patients[patientIndex], patientDetails);
         }
 
         alert("Patient updated successfully!");
-
     } else {
-        // Add a new patient
-        const newPatient = {
-            id: generatePatientID(),
-            ...patientDetails
-        };
-
-        patients.push(newPatient);
-
+        patients.push(Object.assign({ id: generatePatientID(patients) }, patientDetails));
         alert("Patient added successfully!");
     }
 
     savePatients();
-
-    editingPatientId = null;
-    patientForm.reset();
-
-    patientFormTitle.textContent = "Add New Patient";
-    savePatientButton.textContent = "Save Patient";
-
+    resetForm();
     patientFormContainer.hidden = true;
 
     searchInput.value = "";
@@ -341,14 +249,26 @@ patientForm.addEventListener("submit", function(event) {
     displayPatients();
 });
 
-
 // ===================================
-// 6. INITIALIZE THE DASHBOARD
+// 7. INITIALIZE THE DASHBOARD
 // ===================================
 
-// Save the original records on the first visit
-if (localStorage.getItem(STORAGE_KEY) === null) {
-    savePatients();
+async function init() {
+    try {
+        patients = await loadPatients();
+
+        // Save the original records on the first visit
+        if (localStorage.getItem(STORAGE_KEY) === null) {
+            savePatients();
+        }
+    } catch (error) {
+        console.error(error);
+        patientCount.textContent =
+            "Could not load patient records. Run the app through a local server (see README).";
+        return;
+    }
+
+    displayPatients();
 }
 
-displayPatients();
+init();
