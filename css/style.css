@@ -683,3 +683,104 @@ main {
 .delete-button:hover {
   background: #fee2e2;
 }
+
+
+/* ===================================
+   APPOINTMENT MANAGEMENT
+=================================== */
+
+.appointment-form-container {
+    background: #ffffff;
+    padding: 24px;
+    margin-bottom: 24px;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+}
+
+.appointment-form-container h3 {
+    margin-bottom: 20px;
+    color: #1e293b;
+}
+
+.appointment-form-container label {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 14px;
+    font-weight: 500;
+    color: #475569;
+}
+
+.appointment-form-container input,
+.appointment-form-container select {
+    width: 100%;
+    padding: 11px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    font: inherit;
+    color: #334155;
+    background: #ffffff;
+}
+
+.appointment-form-container input:focus,
+.appointment-form-container select:focus {
+    outline: none;
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+.form-message {
+    color: #dc2626;
+    font-size: 12px;
+    margin-top: 12px;
+}
+
+.status.pending {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.status.confirmed {
+    background: #dbeafe;
+    color: #1d4ed8;
+}
+
+.status.completed {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.confirm-button,
+.complete-button {
+    padding: 7px 11px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.confirm-button {
+    color: #047857;
+    background: #ecfdf5;
+    border: 1px solid #a7f3d0;
+}
+
+.complete-button {
+    color: #1d4ed8;
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+}
+
+.confirm-button:hover,
+.complete-button:hover {
+    filter: brightness(0.96);
+}
+
+#appointments .appointment-table-container {
+    width: 100%;
+    overflow-x: auto;
+}
+
+#appointments table {
+    min-width: 760px;
+}

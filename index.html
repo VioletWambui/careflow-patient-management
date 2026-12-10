@@ -99,38 +99,109 @@
                     <small class="stat-change positive"><span id="stat-active-patients">0</span> <span>active patients</span></small>
                 </article>
 
+                <!-- Appointments -->
                 <article class="stat-card">
                     <div class="stat-top">
                         <span>Appointments</span>
                         <div class="stat-icon purple" aria-hidden="true">▦</div>
                     </div>
-                    <p>3</p>
-                    <small class="stat-change positive">Scheduled <span>for 10 Dec</span></small>
+                    <p id="stat-total-appointments">0</p>
+                    <small class="stat-change positive">Total demo appointments</small>
                 </article>
 
+                <!-- Confirmed -->
                 <article class="stat-card">
                     <div class="stat-top">
                         <span>Confirmed</span>
                         <div class="stat-icon green" aria-hidden="true">✓</div>
                     </div>
-                    <p>2</p>
-                    <small class="stat-change positive">Ready <span>to attend</span></small>
+                    <p id="stat-confirmed-appointments">0</p>
+                    <small class="stat-change positive">Confirmed appointments</small>
                 </article>
 
+                <!-- Pending -->
                 <article class="stat-card">
                     <div class="stat-top">
                         <span>Pending</span>
                         <div class="stat-icon orange" aria-hidden="true">◷</div>
                     </div>
-                    <p>1</p>
-                    <small class="stat-change warning">Needs attention</small>
+                    <p id="stat-pending-appointments">0</p>
+                    <small class="stat-change warning">Awaiting confirmation</small>
                 </article>
             </div>
         </section>
 
         <!-- Upcoming appointments -->
+
         <section id="appointments">
-            <h2>Upcoming Appointments</h2>
+            <div class="section-header">
+                <div>
+                    <h2>Appointment Management</h2>
+                    <p class="section-description">
+                        Schedule and manage fictional clinic appointments.
+                    </p>
+                </div>
+
+                <button class="primary-button" id="add-appointment-button" type="button">
+                    + Add Appointment
+                </button>
+            </div>
+
+            <div class="appointment-form-container" id="appointment-form-container" hidden>
+                <h3 id="appointment-form-title">Schedule Appointment</h3>
+
+                <form id="appointment-form">
+                    <div class="form-grid">
+                        <div>
+                            <label for="appointment-patient">Patient</label>
+                            <select id="appointment-patient" required>
+                                <option value="">Select a patient</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label for="appointment-doctor">Doctor</label>
+                            <input
+                                type="text"
+                                id="appointment-doctor"
+                                minlength="2"
+                                maxlength="80"
+                                placeholder="e.g. Dr. Kamau"
+                                required
+                            >
+                        </div>
+
+                        <div>
+                            <label for="appointment-date">Date</label>
+                            <input type="date" id="appointment-date" required>
+                        </div>
+
+                        <div>
+                            <label for="appointment-time">Time</label>
+                            <input type="time" id="appointment-time" required>
+                        </div>
+
+                        <div>
+                            <label for="appointment-status">Status</label>
+                            <select id="appointment-status" required>
+                                <option value="Pending">Pending</option>
+                                <option value="Confirmed">Confirmed</option>
+                                <option value="Completed">Completed</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <p id="appointment-form-message" class="form-message"
+                    role="alert" aria-live="polite"></p>
+
+                    <div class="form-actions">
+                        <button type="button" id="cancel-appointment"
+                                class="secondary-button">Cancel</button>
+                        <button type="submit" id="save-appointment-button"
+                                class="primary-button">Save Appointment</button>
+                    </div>
+                </form>
+            </div>
 
             <div class="appointment-table-container">
                 <table>
@@ -141,34 +212,17 @@
                             <th>Time</th>
                             <th>Doctor</th>
                             <th>Status</th>
+                            <th>Actions</th>
                         </tr>
                     </thead>
-                    <tbody>
-                        <tr>
-                            <td>Jane Mwangi</td>
-                            <td>10 Dec 2026</td>
-                            <td>09:00 AM</td>
-                            <td>Dr. Kamau</td>
-                            <td>Confirmed</td>
-                        </tr>
-                        <tr>
-                            <td>Peter Otieno</td>
-                            <td>10 Dec 2026</td>
-                            <td>10:30 AM</td>
-                            <td>Dr. Achieng</td>
-                            <td>Pending</td>
-                        </tr>
-                        <tr>
-                            <td>Mary Wanjiku</td>
-                            <td>10 Dec 2026</td>
-                            <td>11:00 AM</td>
-                            <td>Dr. Kamau</td>
-                            <td>Confirmed</td>
-                        </tr>
-                    </tbody>
+                    <tbody id="appointment-table-body"></tbody>
                 </table>
             </div>
+
+            <p id="appointment-count" class="patient-count"
+            aria-live="polite">Loading appointments...</p>
         </section>
+
 
         <!-- Patient Management -->
         <section id="patients">
@@ -282,6 +336,7 @@
 
     <script src="js/patientUtils.js"></script>
     <script src="js/script.js"></script>
+    <script src="js/appointments.js"></script>
 
 </body>
 </html>

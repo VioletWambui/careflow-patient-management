@@ -32,22 +32,27 @@ let editingPatientId = null;
 async function loadPatients() {
     try {
         const saved = localStorage.getItem(STORAGE_KEY);
-
         if (saved !== null) {
             const parsed = JSON.parse(saved);
-            if (Array.isArray(parsed)) return parsed;
+            if (Array.isArray(parsed) && parsed.length > 0) {
+                return parsed;
+            }
         }
     } catch (error) {
         console.error("Could not read saved records:", error);
     }
 
-    const response = await fetch(DATA_URL);
-
-    if (!response.ok) {
-        throw new Error("Failed to load patients (" + response.status + ")");
+    try {
+        const response = await fetch(DATA_URL);
+        if (!response.ok) {
+            throw new Error(`Failed to load patients (${response.status})`);
+        }
+        const data = await response.json();
+        return data;
+    } catch (error) {
+        console.error("Fetch error:", error);
+        return []; // Prevents the app from crashing on load
     }
-
-    return response.json();
 }
 
 // Save records to browser storage
